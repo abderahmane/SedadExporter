@@ -3,6 +3,41 @@ import xml.etree.ElementTree as E
 root=Path(__file__).resolve().parents[1]
 base=root/'app/src/main'
 for p in base.rglob('*.xml'): E.parse(p)
+# Conservative project preflight for Android string escaping, not a replacement for AAPT2.
+def android_string_issues(value):
+    issues=[]
+    quoted=False
+    i=0
+    while i<len(value):
+        c=value[i]
+        if c=="\\":
+            if i+1==len(value):
+                issues.append("trailing backslash"); break
+            nxt=value[i+1]
+            if nxt=='u':
+                digits=value[i+2:i+6]
+                if len(digits)!=4 or any(d not in '0123456789abcdefABCDEF' for d in digits):
+                    issues.append("invalid unicode escape")
+                i+=6; continue
+            if nxt not in "ntr\\'\"@?#": issues.append("unrecognized escape: "+nxt)
+            i+=2; continue
+        if c=='"': quoted=not quoted
+        if c=="'" and not quoted: issues.append("unescaped apostrophe")
+        i+=1
+    if quoted: issues.append("unbalanced double quotes")
+    return issues
+
+# RED regression: the exact original defective sequence must be rejected.
+assert android_string_issues("l'utilisateur")==["unescaped apostrophe"]
+assert not android_string_issues(r"l\'utilisateur")
+assert not android_string_issues(chr(34)+"l'utilisateur"+chr(34))
+assert android_string_issues(r"bad \u123Z")==["invalid unicode escape"]
+assert not android_string_issues(r"valid \u00E9")
+for p in sorted((base/'res').glob('values*/*.xml')):
+    for node in E.parse(p).getroot().iter('string'):
+        issues=android_string_issues(''.join(node.itertext()))
+        assert not issues, f"{p}: {node.get('name')}: {', '.join(issues)}"
+print('PASS: garde-fou ressources texte Android (apostrophes, guillemets, échappements Unicode).')
 ns='{http://schemas.android.com/apk/res/android}'
 m=E.parse(base/'AndroidManifest.xml').getroot(); a=m.find('application'); s=a.find('service')
 assert a.get(ns+'allowBackup')=='false'

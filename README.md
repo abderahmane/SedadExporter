@@ -4,10 +4,10 @@ Package `mr.sedad.exporter`. Cible de qualification : Sedad `mr.digi.sedad` 3.0.
 
 ## Compilation et installation
 
-Installer JDK 17, Gradle 8.9, SDK Android 35 et Build Tools 35.0.0 sur Mac/PC, ou ouvrir le projet dans Android Studio (AGP 8.7.3, Kotlin 2.0.21). Les téléchargements de dépendances sont nécessaires à la compilation, pas à l'extraction locale. Le projet ne contient pas de Gradle Wrapper.
+Installer JDK 17, Gradle 8.9, SDK Android 35 et Build Tools 34.0.0 et 35.0.0 sur Mac/PC, ou ouvrir le projet dans Android Studio (AGP 8.7.3, Kotlin 2.0.21). Les téléchargements de dépendances sont nécessaires à la compilation, pas à l'extraction locale. Le projet ne contient pas de Gradle Wrapper. Correctif compilation CI2 : ressource Android échappée, contrôle préalable des chaînes, diagnostic sur échec et vérification de signature APK.
 
 ```sh
-gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+gradle --no-daemon --continue --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
 APK attendu : `app/build/outputs/apk/debug/app-debug.apk`. Le workflow `.github/workflows/android.yml` réalise cette compilation, contrôle les permissions et publie l'APK dans les artefacts GitHub Actions si exécuté avec succès. Aucune donnée bancaire ne doit être déposée sur GitHub. Aucun APK n'est fourni : SDK/Gradle indisponibles dans l'environnement de cette livraison. Ne pas désinstaller la version précédente si elle contient des données ; la mise à jour requiert une signature compatible.

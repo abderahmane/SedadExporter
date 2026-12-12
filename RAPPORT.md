@@ -35,3 +35,13 @@ Mise à jour effective de `SedadExporter-0.2-source.zip`. La capture IMG_0430.pn
 4. Comparer les références, montants signés, dates, commissions et statuts avec l'historique réel ; contrôler l'exhaustivité et les doublons manuellement. Tester la reprise sans perte et l'export SAF/Excel. Vérifier l'absence de capture sensible, de réseau et de contournement des protections sur l'APK.
 
 **Verdict : noyau JVM qualifié sur fixtures, intégration Android non qualifiée. Livraison de sources 0.3.0, pas d'APK et pas d'autorisation de production.**
+
+
+## Correctif compilation CI2 — 12 décembre 2026
+
+- Reproduction RED : l'ancien `accessibility_description` échoue au nouveau contrôle statique pour apostrophe non échappée. GREEN : `l\'utilisateur` passe. Ce contrôle ne remplace pas le compilateur Android.
+- Préservation du correctif SDK précédent : `packages: platform-tools`. Installation explicite des Build Tools 34.0.0 (défaut AGP 8.7) et 35.0.0 (inspection).
+- Deux appels de setters Android explicites et séparation de la méthode OCR API 34 avec annotation RequiresApi ; aucun changement fonctionnel voulu.
+- Workflow : précontrôle source, Gradle --continue --stacktrace, diagnostics en cas d'échec, vérification de signature de l'APK avant publication. Aucun test/lint neutralisé.
+- Tests exécutés : contrôle RED/GREEN, YAML parsé, 32 groupes JVM PASS (100 transactions fictives).
+- Compilation Android non exécutée : Gradle, SDK et AAPT2 absents ; téléchargements impossibles (DNS). Le prochain build GitHub Actions reste nécessaire. Les sources, données, package, navigation et schéma CSV sont conservés.

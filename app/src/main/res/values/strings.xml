@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">Sedad Exporter</string>
-    <string name="accessibility_description">Lit les textes visibles de Sedad uniquement lorsque l'utilisateur démarre une capture. Après qualification et accord, ouvre et referme les cartes de l’historique et fait défiler la liste. Aucune opération financière.</string>
+    <string name="accessibility_description">Lit les textes visibles de Sedad uniquement lorsque l\'utilisateur démarre une capture. Après qualification et accord, ouvre et referme les cartes de l’historique et fait défiler la liste. Aucune opération financière.</string>
 </resources>

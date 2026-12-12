@@ -14,16 +14,24 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;34.0.0' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Source preflight
+        run: python3 tools/check-static.py
+      - name: Android build, tests and lint
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle --no-daemon --continue --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug 2>&1 | tee android-build.log
       - name: Inspect APK permissions
         run: |
           apk=app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$apk" | tee apk-permissions.txt
           if grep -q 'android.permission.INTERNET' apk-permissions.txt; then exit 1; fi
+      - name: Verify APK signature
+        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk'
       - uses: actions/upload-artifact@v4
         with:
           name: SedadExporter-debug
@@ -31,4 +39,15 @@ jobs:
             app/build/outputs/apk/debug/app-debug.apk
             app/build/reports/tests/testDebugUnitTest/
             app/build/reports/lint-results-debug.html
+            apk-permissions.txt
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SedadExporter-build-diagnostics
+          if-no-files-found: warn
+          path: |
+            android-build.log
+            app/build/reports/
+            app/build/test-results/
             apk-permissions.txt

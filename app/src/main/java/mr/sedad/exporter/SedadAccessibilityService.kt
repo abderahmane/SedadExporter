@@ -165,6 +165,10 @@ class SedadAccessibilityService : AccessibilityService() {
     private fun requestOcr() {
         if(!CaptureSession.active() || CaptureSession.mode!=CaptureSession.Mode.MANUAL || !CaptureSession.ocrEnabled || busy) return
         if(Build.VERSION.SDK_INT<34) { CaptureSession.note("OCR de fenêtre réservé à Android 14+"); return }
+        requestWindowOcr()
+    }
+    @androidx.annotation.RequiresApi(34)
+    private fun requestWindowOcr() {
         val screen=currentScreen()?.takeIf { it.safe } ?: return
         val signature=screen.lines.joinToString("\n"); val epoch=screenEpoch; val generation=CaptureSession.generation
         fun stillSafe():Boolean = CaptureSession.active() && CaptureSession.generation==generation && screenEpoch==epoch && currentScreen()?.let { it.safe && it.window==screen.window && it.lines.joinToString("\n")==signature }==true

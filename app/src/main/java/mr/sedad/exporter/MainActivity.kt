@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private fun column()=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(24,24,24,24) }
     private fun scroll(view:LinearLayout)=ScrollView(this).apply { addView(view) }
     private fun text(parent:LinearLayout,s:String,size:Float=16f):TextView=TextView(this).apply { text=s; textSize=size; setPadding(0,8,0,8); parent.addView(this) }
-    private fun button(parent:LinearLayout,s:String,action:()->Unit)=Button(this).apply { text=s; isAllCaps=false; setOnClickListener { try { action() } catch(_:Exception) { toast("Action impossible. Vérifiez les autorisations et l’espace disponible.") } }; parent.addView(this) }
+    private fun button(parent:LinearLayout,s:String,action:()->Unit)=Button(this).apply { text=s; setAllCaps(false); setOnClickListener { try { action() } catch(_:Exception) { toast("Action impossible. Vérifiez les autorisations et l’espace disponible.") } }; parent.addView(this) }
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState); window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -59,7 +59,7 @@ class MainActivity : Activity() {
     private fun browse() { val rows=store.all(); if(rows.isEmpty()) { toast("Aucune transaction"); return }; val labels=rows.map { "${it.reference.ifBlank { "Sans référence" }} • ${it.date} • ${it.montant} ${it.devise}${if(it.needsReview) " • À vérifier" else ""}" }; AlertDialog.Builder(this).setTitle("${rows.size} transactions").setItems(labels.toTypedArray()) { _,i -> edit(rows[i]) }.setNegativeButton("Fermer",null).show() }
     private fun edit(t:Transaction) {
         val panel=column(); text(panel,"Source : ${t.source} • ${if(t.possibleDuplicate) "Doublon possible" else ""}")
-        val edits=t.fields().mapValues { (k,v)-> text(panel,"$k (${t.confidence[k] ?: "INCONNU"})",13f); EditText(this).apply { setText(v); isSingleLine=true; panel.addView(this) } }
+        val edits=t.fields().mapValues { (k,v)-> text(panel,"$k (${t.confidence[k] ?: "INCONNU"})",13f); EditText(this).apply { setText(v); setSingleLine(true); panel.addView(this) } }
         text(panel,"Date originale : ${t.originalDate}\nTexte brut :\n${t.raw}\nOCR :\n${t.rawOcr}",13f)
         val distinct=CheckBox(this).apply { text="J’ai vérifié : cette transaction est distincte"; panel.addView(this) }
         val dialog=AlertDialog.Builder(this).setTitle("Vérifier / corriger").setView(scroll(panel)).setNegativeButton("Annuler",null).setNeutralButton("Supprimer",null).setPositiveButton("Enregistrer",null).create()
