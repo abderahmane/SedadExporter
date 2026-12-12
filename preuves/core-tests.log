@@ -1,0 +1,34 @@
+PASS date stricte et originale
+PASS heure
+PASS montants et ambiguïté
+PASS référence
+PASS téléphones
+PASS noms, statut, frais, devise
+PASS arabe et chiffres orientaux
+PASS valeurs manquantes
+PASS libellés séparés et conflits
+PASS filtre écran sensible
+PASS OCR incertain
+PASS déduplication référence
+PASS déduplication prudente
+PASS CSV BOM, séparateur, guillemets, arabe
+PASS CSV formule neutralisée
+100 transactions fictives : 157 ms JVM
+PASS 100 transactions fictives, parse/export
+PASS navigation capture de référence, données fictives
+PASS navigation montant et devise séparés
+PASS navigation isolation de deux cartes ouvertes
+PASS navigation rejet écran sensible
+PASS navigation rejet carte inconnue
+PASS navigation qualification exige démonstration complète
+PASS navigation qualification sans ID impossible
+PASS navigation clic, attente, sauvegarde, fermeture, défilement
+PASS navigation pas de fermeture sans écriture confirmée
+PASS navigation mauvaise carte ouverte
+PASS navigation changement filtre
+PASS navigation doublons d’en-tête non fusionnés
+PASS navigation délai d’ouverture
+PASS navigation défilement sans recouvrement refusé
+PASS navigation ID d’action changé
+PASS navigation 100 transactions fictives en pages avec recouvrement
+TOTAL 32 PASS
