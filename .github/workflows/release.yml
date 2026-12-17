@@ -36,6 +36,7 @@ jobs:
         run: |
           python3 tools/check-static.py
           python3 tools/test-release-check.py
+          python3 tools/test-storage-gate.py
       - name: Build, tests and lint
         shell: bash
         run: |
@@ -62,26 +63,28 @@ jobs:
             exit 1
           fi
           python3 -c 'import os, fcntl; fd = os.open("/dev/kvm", os.O_RDWR); print("KVM API version:", fcntl.ioctl(fd, 0xAE00, 0)); os.close(fd)'
-      - name: Test installation and launch on Android 14
+      - name: Test SQLite and signed APK on Android 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: bash tools/smoke-release.sh
+          script: bash tools/qualify-storage.sh
       - name: Publish only the qualified signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: SedadExporter-release-0.3.1
+          name: SedadExporter-release-0.3.2
           if-no-files-found: error
           path: |
-            dist/SedadExporter-0.3.1.apk
+            dist/SedadExporter-0.3.2.apk
             dist/SHA256SUMS.txt
             dist/apk-signature.txt
             dist/apk-badging.txt
             dist/apk-permissions.txt
             dist/emulator-smoke.txt
+            dist/storage-instrumented.txt
+            app/build/outputs/androidTest-results/connected/
       - name: Diagnostics (no signing material or APK)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -92,4 +95,5 @@ jobs:
             android-release-build.log
             app/build/reports/
             app/build/test-results/
+            app/build/outputs/androidTest-results/connected/
             dist/*.txt

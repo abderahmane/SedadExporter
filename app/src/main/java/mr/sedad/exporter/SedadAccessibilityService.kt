@@ -30,7 +30,7 @@ class SedadAccessibilityService : AccessibilityService() {
     private var lastRaw=""; private var visitId:String?=null; private var previousGeneration=-1L
     private var lastOcr=""; private var seenTarget=false; private var busy=false; private var screenEpoch=0L; private var screenSignature=""; private var armedAt=0L
     private data class Screen(val window:Int,val lines:List<String>,val safe:Boolean,val page:HistoryPage?,val history:Boolean)
-    private val tick=object:Runnable { override fun run() { try { inspect() } catch(_:Exception) { CaptureSession.pause("Erreur de lecture : collecte suspendue") }; handler.postDelayed(this,200) } }
+    private val tick=object:Runnable { override fun run() { try { inspect() } catch(e:Exception) { CaptureSession.pause(StorageDiagnostics.captureMessage(e)) }; handler.postDelayed(this,200) } }
     private val buttonCallback=object:AccessibilityButtonController.AccessibilityButtonCallback() {
         override fun onClicked(controller:AccessibilityButtonController) { requestOcr() }
     }
@@ -39,7 +39,7 @@ class SedadAccessibilityService : AccessibilityService() {
         accessibilityButtonController.registerAccessibilityButtonCallback(buttonCallback,handler)
         handler.removeCallbacks(tick); handler.post(tick)
     }
-    override fun onAccessibilityEvent(event:AccessibilityEvent?) { if(event?.packageName?.toString()==CaptureSession.TARGET) { try { inspect() } catch(_:Exception) { CaptureSession.pause("Erreur de lecture : collecte suspendue") } } }
+    override fun onAccessibilityEvent(event:AccessibilityEvent?) { if(event?.packageName?.toString()==CaptureSession.TARGET) { try { inspect() } catch(e:Exception) { CaptureSession.pause(StorageDiagnostics.captureMessage(e)) } } }
     private fun resetVisit() { lastRaw=""; lastOcr=""; visitId=null; screenEpoch++; screenSignature="" }
     private fun read(root:AccessibilityNodeInfo):Screen {
         var safe=true; var count=0
@@ -182,7 +182,7 @@ class SedadAccessibilityService : AccessibilityService() {
                 recognizerUsed=true
                 try { recognizer.process(InputImage.fromBitmap(bitmap,0))
                     .addOnSuccessListener { text ->
-                        try { if(stillSafe() && !TransactionParser.isSensitive(text.text)) { val t=TransactionParser.parse(text.text,"OCR"); if(t!=null) { if(text.text!=lastOcr) { store.collect(t,visitId); lastOcr=text.text }; CaptureSession.note("OCR collecté : vérification obligatoire") } else CaptureSession.note("OCR insuffisant : aucune donnée enregistrée") } } catch(_:Exception) { CaptureSession.pause("Erreur OCR") }
+                        try { if(stillSafe() && !TransactionParser.isSensitive(text.text)) { val t=TransactionParser.parse(text.text,"OCR"); if(t!=null) { if(text.text!=lastOcr) { store.collect(t,visitId); lastOcr=text.text }; CaptureSession.note("OCR collecté : vérification obligatoire") } else CaptureSession.note("OCR insuffisant : aucune donnée enregistrée") } } catch(e:Exception) { CaptureSession.pause(StorageDiagnostics.captureMessage(e)) }
                     }.addOnFailureListener { CaptureSession.note("Échec OCR local") }
                     .addOnCompleteListener { bitmap.recycle(); busy=false }
                 } catch(_:Exception) { bitmap.recycle(); busy=false; CaptureSession.note("OCR indisponible") }

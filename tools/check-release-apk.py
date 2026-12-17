@@ -12,7 +12,7 @@ def check(apk, signature, badging, permissions, manifest, expected):
             raise ValueError(message)
     digests = re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})\s*$', signature, re.M)
     require(re.fullmatch(r'[0-9a-fA-F]{64}', expected) and len(digests) == 1 and digests[0].lower() == expected.lower(), 'Unexpected signer certificate')
-    require(re.search(r"^package: name='mr\.sedad\.exporter' versionCode='4' versionName='0\.3\.1'", badging, re.M), 'Wrong package or version')
+    require(re.search(r"^package: name='mr\.sedad\.exporter' versionCode='5' versionName='0\.3\.2'", badging, re.M), 'Wrong package or version')
     sdk = re.search(r"^sdkVersion:'(\d+)'", badging, re.M)
     require(sdk and int(sdk[1]) <= 34, 'Incompatible minSdk')
     require('application-debuggable' not in badging, 'Debuggable APK')

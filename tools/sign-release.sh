@@ -15,7 +15,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 printf '%s' "$SEDAD_KEYSTORE_B64" | base64 -d > "$scratch/key.p12"
 unset SEDAD_KEYSTORE_B64
 mkdir -p dist
-apk=dist/SedadExporter-0.3.1.apk
+apk=dist/SedadExporter-0.3.2.apk
 "$bt/zipalign" -f -P 16 4 "$unsigned" "$scratch/aligned.apk"
 "$bt/apksigner" sign --ks "$scratch/key.p12" --ks-type PKCS12 --ks-key-alias sedad-release --ks-pass env:SEDAD_KEYSTORE_PASSWORD --key-pass env:SEDAD_KEYSTORE_PASSWORD --out "$apk" "$scratch/aligned.apk"
 unset SEDAD_KEYSTORE_PASSWORD
@@ -26,4 +26,4 @@ rm -f "$scratch/key.p12"
 "$bt/aapt" dump permissions "$apk" > dist/apk-permissions.txt
 "$bt/aapt" dump xmltree "$apk" AndroidManifest.xml > "$scratch/manifest.txt"
 python3 tools/check-release-apk.py "$apk" dist/apk-signature.txt dist/apk-badging.txt dist/apk-permissions.txt "$scratch/manifest.txt" "$SEDAD_CERT_SHA256"
-(cd dist && sha256sum SedadExporter-0.3.1.apk > SHA256SUMS.txt)
+(cd dist && sha256sum SedadExporter-0.3.2.apk > SHA256SUMS.txt)

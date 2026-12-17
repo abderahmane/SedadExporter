@@ -10,7 +10,7 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 CERT = 'a' * 64
 SIG = f'Signer #1 certificate SHA-256 digest: {CERT}\n'
-BAD = "package: name='mr.sedad.exporter' versionCode='4' versionName='0.3.1'\nsdkVersion:'26'\n"
+BAD = "package: name='mr.sedad.exporter' versionCode='5' versionName='0.3.2'\nsdkVersion:'26'\n"
 MAN = '  E: application (line=1)\n'
 
 class ReleaseChecks(unittest.TestCase):
@@ -35,7 +35,7 @@ class ReleaseChecks(unittest.TestCase):
     def test_wrong_signature(self): self.assertRaises(ValueError, self.check, expected='b'*64)
     def test_multiple_signers(self): self.assertRaises(ValueError, self.check, signature=SIG+SIG.replace('#1','#2'))
     def test_wrong_package(self): self.assertRaises(ValueError, self.check, badging=BAD.replace('mr.sedad.exporter','other'))
-    def test_wrong_version(self): self.assertRaises(ValueError, self.check, badging=BAD.replace("versionCode='4'","versionCode='3'"))
+    def test_wrong_version(self): self.assertRaises(ValueError, self.check, badging=BAD.replace("versionCode='5'","versionCode='4'"))
     def test_sdk(self): self.assertRaises(ValueError, self.check, badging=BAD.replace("'26'","'35'"))
     def test_debug(self): self.assertRaises(ValueError, self.check, badging=BAD+'application-debuggable\n')
     def test_test_only(self): self.assertRaises(ValueError, self.check, manifest=MAN+' A: android:testOnly(0x01010272)=(type 0x12)0xffffffff\n')
